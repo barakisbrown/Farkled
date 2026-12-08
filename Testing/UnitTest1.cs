@@ -1,0 +1,51 @@
+﻿using Logic;
+
+namespace Testing
+{
+    public class Tests
+    {
+        Scoring score;
+        FArray dice;
+        private readonly int[] straight = [2, 4, 1, 3, 5, 6];
+        private readonly int[] nonStraight = [2, 4, 4, 3, 2, 6];
+        [SetUp]
+        public void Setup()
+        {
+            score = new Scoring();
+            dice = new FArray();
+        }
+
+        [Test]       
+        public void CheckForStraightReturnsTrue()
+        { 
+            dice = new FArray(straight);
+            score.Score(dice);
+            var result = score.Straight;
+            Assert.That(result, Is.True);
+        }
+
+        [Test]
+        public void CheckForStraightReturnsFalse()
+        {
+            dice = new FArray(nonStraight);
+            score.Score(dice);
+            var result = score.Straight;
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void CheckStraightScoresCorrectly()
+        {
+            dice = new FArray(straight);
+            score.Score(dice);            
+            Assert.That(score.POINTS, Is.EqualTo(1500));
+        }
+
+        [Test]
+        public void InvalidLocationReturnsFalse()
+        {
+            var result = dice.Remove(-1);
+            Assert.That(result, Is.False);
+        }
+    }
+}
