@@ -3,7 +3,7 @@ using Spectre.Console;
 
 int diceSets = 10;
 FArray[] list = new FArray[10];
-Scoring score = new();
+Scoring score = Scoring.Instance;
 
 for (var i = 0; i < diceSets; i++)
 {
@@ -15,7 +15,7 @@ AnsiConsole.WriteLine("Displaying 10 sets of dice ranging from 1 to 6");
 for (var i = 0; i < diceSets; i++)
 {
     score.Score(list[i]);
-    AnsiConsole.WriteLine($"{i} => {list[i]}  Straight=> {score.Straight}");
+    AnsiConsole.WriteLine($"{i} => {list[i]}  Total Points Scored => {score.POINTS}");
 }
 
 AnsiConsole.WriteLine();

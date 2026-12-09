@@ -4,14 +4,15 @@ namespace Testing
 {
     public class Tests
     {
-        Scoring score;
+        readonly Scoring score = Scoring.Instance;
         FArray dice;
         private readonly int[] straight = [2, 4, 1, 3, 5, 6];
         private readonly int[] nonStraight = [2, 4, 4, 3, 2, 6];
+        private readonly int[] tst4KindPair = [2, 2, 2, 2, 6, 6];
+        private readonly int[] farkled = [2, 4, 3];
         [SetUp]
         public void Setup()
         {
-            score = new Scoring();
             dice = new FArray();
         }
 
@@ -46,6 +47,24 @@ namespace Testing
         {
             var result = dice.Remove(-1);
             Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void FarkleReturnsTrue3Dice()
+        {
+            dice = new FArray(farkled);
+            score.Score(dice);
+            bool IsFarkled = score.Farkle;
+            Assert.That(IsFarkled, Is.True);
+        }
+
+        [Test]
+        public void CheckScoring4KindWPair()
+        {
+            dice = new FArray(tst4KindPair);
+            score.Score(dice);
+            bool IsRight = score.FourKindWPair;
+            Assert.That(IsRight, Is.True);
         }
     }
 }
