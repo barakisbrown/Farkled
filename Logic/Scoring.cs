@@ -1,14 +1,12 @@
 ﻿using Spectre.Console;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace Logic;
 
-public sealed class Scoring
+public sealed class Scoring : IScoring
 {
     private static readonly Lazy<Scoring> _instance =
         new Lazy<Scoring>(() => new Scoring());
+
+    private bool kind3 = false, kind4 = false, kind5 = false, kind6 = false;
     private bool straight = false;
     private bool triplets = false;
     private bool _3Pairs = false;
@@ -17,76 +15,99 @@ public sealed class Scoring
     private int totalPoints = 0;
 
     public int POINTS => totalPoints;
+    
+    public static Scoring Instance => _instance.Value;
+
+    public bool Triplets => triplets;
+
+    public bool Kind3 => kind3;
+
+    public bool Kind4 => kind4;
+
+    public bool Kind5 => kind5;
+
+    public bool Kind6 => kind6;
+
     public bool Straight => straight;
-    public bool TRIPLETS => triplets;
-    public bool ThreePairs => _3Pairs;
+
     public bool Farkle => notScored;
 
     public bool FourKindWPair => _4KindwPair;
-    public static Scoring Instance => _instance.Value;
+
+    public bool ThreePairs => _3Pairs;
 
     private Scoring() { }
 
-    private static bool IsStraight(int[] dice)
+    private void ScoreStraight(FArray dice)
     {
-        int[] check = new int[dice.Length];
-        Array.Copy(dice, check, dice.Length);
-        check.Sort();
+        int []check = dice.GetDice();                
+        check.Sort();                     
         for (var index = 1; index < check.Length; index++)
         {
             if (check[index] != check[index - 1] + 1)
-                return false;
+                return;
         }
-        return true;
+        straight = true;
+        totalPoints = 1500;
     }
 
-
-    private static bool IsKinds(int[] dice) 
-    {
-        return dice.GroupBy(n => n).Any(g => g.Count() >= 3);
-    }
     /// <summary>
     /// Determines whether the dice contain exactly three pairs.
     /// Ex: [2,4,3,3,4,2]
     /// </summary>
     /// <param name="dice">The dice values to evaluate.</param>
     /// <returns><see langword="true"/> when the dice contain three distinct values occurring twice each; otherwise, <see
-    /// langword="false"/>.</returns>
-    private static bool Is3Pairs(int[] dice)
+    /// langword="false"/>.</returns> 
+    private void Score3Pairs(FArray dice)
     {     
-        var counts = dice
+        var counts = dice.GetDice()
             .GroupBy(n => n)
             .Select(g => g.Count())
             .ToList();
 
-        return counts.Count == 3 && counts.All(c => c == 2);
+        if (counts.Count == 3 && counts.All(c => c == 2))
+        {
+            _3Pairs = true;
+            totalPoints += 1500;
+        }
     }
 
-    private static bool Is4KindAndPair(int[] dice)
+    private void Score4KindAndPair(FArray dice)
     {
-        var counts = dice
+        var counts = dice.GetDice()
             .GroupBy(n => n)
             .Select(g => g.Count())
             .ToList();
 
-        return counts.Count == 2 && counts.Contains(4)
+        bool result = counts.Count == 2 && counts.Contains(4)
             && counts.Contains(2);
+
+        if (result)
+        {
+            _4KindwPair = true;
+            totalPoints = 1500;
+        }
     }
     /// <summary>
     /// A triplet => [2,2,2,5,5,5]
     /// </summary>
     /// <param name="dice">Array of numbers from 1 to 6</param>
     /// <returns>true if it is a triplet and false otherwise</returns>
-    private static bool IsTriplets(int[] dice)
+    private void ScoreTriplets(FArray dice)
     {
-        if (dice == null || dice.Length != 6)
+        if (dice == null || dice.Size != 6)
         {
-            return true;
+            return;
         }
         else
         {
-            var group = dice.GroupBy(n => n).ToList();
-            return group.Count == 2 && group.All(g => g.Count() == 3);
+            var group = dice.GetDice().GroupBy(n => n).ToList();
+            bool result = group.Count == 2 && group.All(g => g.Count() == 3);
+            if (result)
+            {
+                triplets = true;
+                totalPoints = 2500;
+            }
         }
     }
     /// <summary>
@@ -101,32 +122,77 @@ public sealed class Scoring
         notScored = _4KindwPair =  false;
     }
 
-    private void ScoreKinds(int[] dice)
+    /// <summary>
+    /// Scores three-of-a-kind through six-of-a-kind combinations and remaining ones or fives.
+    /// </summary>
+    /// <remarks>No kind score is applied when fewer than three dice are provided or no three-or-more
+    /// duplicate number is present.</remarks>
+    /// <param name="dice">The dice to evaluate.</param>
+    private void ScoreKinds(FArray dice)
     {
-        if (dice == null || dice.Length < 3)
+        if (dice == null || dice.Size < 3)
+        {
             return;
+        }
         else
         {
-            var counts = dice
-                .GroupBy(n => n)
-                .Select(g => g.Key)
-                .ToList();
+            var dups = dice.GetDice()
+                 .GroupBy(n => n)
+                 .Where(g => g.Count() > 2)
+                 .Select(g => new { Number = g.Key, Count = g.Count() })
+                 .ToList();
 
-            int number = counts[0];
-            if (number == 1)
+            if (dups.Any())
             {
-                totalPoints = 300;
-            }
-            else
-            {
-                totalPoints = number * 100;
+                int Number = dups[0].Number;
+                int KindType = dups[0].Count;
+                if (KindType == 3)
+                {
+                    kind3 = true;
+                    totalPoints = (Number == 1) ? 1000 : Number * 100;
+
+                }
+                else
+                {
+                    if (KindType == 4)
+                    {
+                        kind4 = true;
+                        totalPoints = 1000;
+                    }
+                    else if (KindType == 5)
+                    {
+                        kind5 = true;
+                        totalPoints = 2000;
+                    }
+                    else if (KindType == 6)
+                    {
+                        kind6 = true;
+                        totalPoints = 3000;
+                    }
+                }
+
+
+                List<int> numbers = dice.GetDice().Distinct().ToList();
+                numbers.RemoveAll(x => x == Number);
+
+                for (int idx = 0; idx < numbers.Count; idx++)
+                {
+                    if (numbers[idx] == 1)
+                    {
+                        totalPoints += 100;
+                    }
+                    else if (numbers[idx] == 5)
+                    {
+                        totalPoints += 50;
+                    }
+                }
             }
         }
     }
 
-    private void Score1OR5(int[] dice)
+    private void Score1OR5(FArray dice)
     {
-        for (int idx = 0; idx < dice.Length; idx++)
+        for (int idx = 0; idx < dice.Size; idx++)
         {
             if (dice[idx] == 5)
             {
@@ -147,57 +213,37 @@ public sealed class Scoring
         // Scoring Begins
         if (dice.Size == 6)
         {
-            if (IsStraight(dice.GetDice()))
+            ScoreStraight(dice);
+            if (!straight)
             {
-                straight = true;
-                totalPoints += 1500;
-            }
-            else if (IsTriplets(dice.GetDice()))
-            {
-                triplets = true; 
-                totalPoints += 2500;
-            }
-            else if (Is4KindAndPair(dice.GetDice()))
-            {
-                _4KindwPair = true;
-                totalPoints += 1500;
-            }
-            else if (Is3Pairs(dice.GetDice()))
-            {
-                _3Pairs = true;
-                totalPoints += 1500;
-            }           
-            else if (IsKinds(dice.GetDice()))
-            {
-                ScoreKinds(dice.GetDice());
-            }
-            else
-            {
-                Score1OR5(dice.GetDice());
-                // CHECK FOR FARKLE
-                if (totalPoints == 0) notScored = true;
+                Score4KindAndPair(dice);
+                if (!_4KindwPair)
+                {
+                    ScoreTriplets(dice);
+                    if (!triplets)
+                    {
+                        Score3Pairs(dice);
+                        if (!_3Pairs)
+                        {
+                            ScoreKinds(dice);                            
+                        }
+                    }
+                }
             }
         }
         else
         {
-            // THERE IS LESS THAN 6 DICE IN THE POOL
-            if (dice.Size >= 3)
+            if (dice.Size < 3)
             {
-                if (IsKinds(dice.GetDice()))
-                {
-                    ScoreKinds(dice.GetDice());
-                }
-                else
-                {
-                    Score1OR5(dice.GetDice());
-                }
+                Score1OR5(dice);
             }
             else
             {
-                Score1OR5(dice.GetDice());
+                ScoreKinds(dice);
             }
 
-            if (totalPoints == 0) notScored = true;
         }
+        // CHECK FOR FARKLE
+        if (totalPoints == 0) notScored = true;
     }
 }
