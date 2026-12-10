@@ -11,6 +11,9 @@ namespace Testing
         private readonly int[] tst4KindPair = [2, 2, 2, 2, 6, 6];
         private readonly int[] farkled = [4, 3, 2];
         private readonly int[] triplet = [2, 5, 2, 5, 2, 5];
+        private readonly int[] threePairs = [1, 3, 5, 3, 1, 5];
+        private readonly int[] maxScore = [1, 1, 1, 1, 1, 1];
+        private readonly int[] almostMax = [1, 1, 1, 1, 1, 5];
         [SetUp]
         public void Setup()
         {
@@ -79,7 +82,7 @@ namespace Testing
             dice = new FArray(triplet);
             score.Score(dice);
             int total = score.POINTS;
-            bool IsTriplet = score.TRIPLETS;
+            bool IsTriplet = score.Triplets;
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(total, Is.EqualTo(2500));
@@ -87,5 +90,48 @@ namespace Testing
             }
 
         }
+
+        [Test]
+        public void Check3PairLogic()
+        {
+            dice = new FArray(threePairs);
+            score.Score(dice);
+            int total = score.POINTS;
+            bool correct = score.ThreePairs;
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(total, Is.EqualTo(1500));
+                Assert.That(correct, Is.True);
+            }
+        }
+
+        [Test]
+        public void Check6ofKindScoring()
+        {
+            dice = new FArray(maxScore);
+            score.Score(dice);
+            int total = score.POINTS;
+            bool right = score.Kind6;
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(total, Is.EqualTo(3000));
+                Assert.That(right, Is.True);
+            }
+        }
+
+        [Test]
+        public void Check5ofKindScoring()
+        {
+            dice = new FArray(almostMax);
+            score.Score(dice);
+            int total = score.POINTS;
+            bool right = score.Kind5;
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(total, Is.EqualTo(2050));
+                Assert.That(right, Is.True);
+            }
+        }
+
     }
 }
