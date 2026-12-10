@@ -142,7 +142,7 @@ public sealed class Scoring : IScoring
                  .Select(g => new { Number = g.Key, Count = g.Count() })
                  .ToList();
 
-            if (dups.Any())
+            if (dups.Count != 0)
             {
                 int Number = dups[0].Number;
                 int KindType = dups[0].Count;
@@ -207,43 +207,51 @@ public sealed class Scoring : IScoring
 
     public void Score(FArray dice)
     {
-        // ResetValues so that no data is retained between
-        // usage of the scoring function
-        ResetValues();
-        // Scoring Begins
-        if (dice.Size == 6)
+        if (dice.IsEmpty)
         {
-            ScoreStraight(dice);
-            if (!straight)
+            notScored = true;
+            return;
+        }
+        else
+        {
+            // ResetValues so that no data is retained between
+            // usage of the scoring function
+            ResetValues();
+            // Scoring Begins
+            if (dice.Size == 6)
             {
-                Score4KindAndPair(dice);
-                if (!_4KindwPair)
+                ScoreStraight(dice);
+                if (!straight)
                 {
-                    ScoreTriplets(dice);
-                    if (!triplets)
+                    Score4KindAndPair(dice);
+                    if (!_4KindwPair)
                     {
-                        Score3Pairs(dice);
-                        if (!_3Pairs)
+                        ScoreTriplets(dice);
+                        if (!triplets)
                         {
-                            ScoreKinds(dice);                            
+                            Score3Pairs(dice);
+                            if (!_3Pairs)
+                            {
+                                ScoreKinds(dice);
+                            }
                         }
                     }
                 }
             }
-        }
-        else
-        {
-            if (dice.Size < 3)
-            {
-                Score1OR5(dice);
-            }
             else
             {
-                ScoreKinds(dice);
-            }
+                if (dice.Size < 3)
+                {
+                    Score1OR5(dice);
+                }
+                else
+                {
+                    ScoreKinds(dice);
+                }
 
+            }
+            // CHECK FOR FARKLE
+            if (totalPoints == 0) notScored = true;
         }
-        // CHECK FOR FARKLE
-        if (totalPoints == 0) notScored = true;
     }
 }
