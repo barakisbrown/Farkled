@@ -43,7 +43,7 @@ namespace Testing
         {
             dice = new FArray(straight);
             score.Score(dice);            
-            Assert.That(score.POINTS, Is.EqualTo(1500));
+            Assert.That(score.Points, Is.EqualTo(1500));
         }
 
         [Test]
@@ -59,7 +59,7 @@ namespace Testing
             dice = new FArray(farkled);
             score.Score(dice);
             bool IsFarkled = score.Farkle;
-            int total = score.POINTS;
+            int total = score.Points;
             using(Assert.EnterMultipleScope())
             {
                 Assert.That(total, Is.EqualTo(0));
@@ -81,7 +81,7 @@ namespace Testing
         {
             dice = new FArray(triplet);
             score.Score(dice);
-            int total = score.POINTS;
+            int total = score.Points;
             bool IsTriplet = score.Triplets;
             using (Assert.EnterMultipleScope())
             {
@@ -96,7 +96,7 @@ namespace Testing
         {
             dice = new FArray(threePairs);
             score.Score(dice);
-            int total = score.POINTS;
+            int total = score.Points;
             bool correct = score.ThreePairs;
             using (Assert.EnterMultipleScope())
             {
@@ -110,7 +110,7 @@ namespace Testing
         {
             dice = new FArray(maxScore);
             score.Score(dice);
-            int total = score.POINTS;
+            int total = score.Points;
             bool right = score.Kind6;
             using (Assert.EnterMultipleScope())
             {
@@ -124,7 +124,7 @@ namespace Testing
         {
             dice = new FArray(almostMax);
             score.Score(dice);
-            int total = score.POINTS;
+            int total = score.Points;
             bool right = score.Kind5;
             using (Assert.EnterMultipleScope())
             {

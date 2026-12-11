@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="ConsoleGame/ConsoleGame.csproj" />
   <Project Path="Farkled/Farkled.csproj" />
   <Project Path="Logic/Logic.csproj" Id="ad849619-4f23-449f-ad38-65f09ab2edc5" />
   <Project Path="Testing/Testing.csproj" Id="79091c5d-d481-450a-a1bf-644f50d6e10c" />

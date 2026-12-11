@@ -12,10 +12,9 @@ public sealed class Scoring : IScoring
     private bool _3Pairs = false;
     private bool _4KindwPair = false;
     private bool notScored = false;
-    private int totalPoints = 0;
 
-    public int POINTS => totalPoints;
-    
+    public int Points { get; private set; } = 0;
+
     public static Scoring Instance => _instance.Value;
 
     public bool Triplets => triplets;
@@ -48,7 +47,7 @@ public sealed class Scoring : IScoring
                 return;
         }
         straight = true;
-        totalPoints = 1500;
+        Points = 1500;
     }
 
     /// <summary>
@@ -68,7 +67,7 @@ public sealed class Scoring : IScoring
         if (counts.Count == 3 && counts.All(c => c == 2))
         {
             _3Pairs = true;
-            totalPoints += 1500;
+            Points += 1500;
         }
     }
 
@@ -85,7 +84,7 @@ public sealed class Scoring : IScoring
         if (result)
         {
             _4KindwPair = true;
-            totalPoints = 1500;
+            Points = 1500;
         }
     }
     /// <summary>
@@ -106,7 +105,7 @@ public sealed class Scoring : IScoring
             if (result)
             {
                 triplets = true;
-                totalPoints = 2500;
+                Points = 2500;
             }
         }
     }
@@ -117,7 +116,7 @@ public sealed class Scoring : IScoring
     /// <c>triplets</c>, <c>_3Pairs</c>, <c>notScored</c>, and <c>_4KindwPair</c>.</remarks>
     private void ResetValues()
     {
-        totalPoints = 0;
+        Points = 0;
         straight = triplets = _3Pairs = false;
         notScored = _4KindwPair =  false;
     }
@@ -149,7 +148,7 @@ public sealed class Scoring : IScoring
                 if (KindType == 3)
                 {
                     kind3 = true;
-                    totalPoints = (Number == 1) ? 1000 : Number * 100;
+                    Points = (Number == 1) ? 1000 : Number * 100;
 
                 }
                 else
@@ -157,17 +156,17 @@ public sealed class Scoring : IScoring
                     if (KindType == 4)
                     {
                         kind4 = true;
-                        totalPoints = 1000;
+                        Points = 1000;
                     }
                     else if (KindType == 5)
                     {
                         kind5 = true;
-                        totalPoints = 2000;
+                        Points = 2000;
                     }
                     else if (KindType == 6)
                     {
                         kind6 = true;
-                        totalPoints = 3000;
+                        Points = 3000;
                     }
                 }
 
@@ -179,11 +178,11 @@ public sealed class Scoring : IScoring
                 {
                     if (numbers[idx] == 1)
                     {
-                        totalPoints += 100;
+                        Points += 100;
                     }
                     else if (numbers[idx] == 5)
                     {
-                        totalPoints += 50;
+                        Points += 50;
                     }
                 }
             }
@@ -196,11 +195,11 @@ public sealed class Scoring : IScoring
         {
             if (dice[idx] == 5)
             {
-                totalPoints += 50;
+                Points += 50;
             }
             else if (dice[idx] == 1)
             {
-                totalPoints += 100;
+                Points += 100;
             }
         }
     }
@@ -251,7 +250,7 @@ public sealed class Scoring : IScoring
 
             }
             // CHECK FOR FARKLE
-            if (totalPoints == 0) notScored = true;
+            if (Points == 0) notScored = true;
         }
     }
 }
