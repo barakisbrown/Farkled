@@ -35,6 +35,8 @@ public sealed class Scoring : IScoring
 
     public bool ThreePairs => _3Pairs;
 
+    private List<string> scored = new List<string>();
+
     private Scoring() { }
 
     private void ScoreStraight(FArray dice)
@@ -119,6 +121,7 @@ public sealed class Scoring : IScoring
         Points = 0;
         straight = triplets = _3Pairs = false;
         notScored = _4KindwPair =  false;
+        scored.Clear();
     }
 
     /// <summary>
@@ -252,5 +255,72 @@ public sealed class Scoring : IScoring
             // CHECK FOR FARKLE
             if (Points == 0) notScored = true;
         }
+    }
+    public string[] GetScoredString(FArray dice)
+    {
+        string color = "#aF0000";
+        int length = dice.Size;
+
+        if (straight || _3Pairs || _4KindwPair || triplets || kind6)
+        {
+            for (int i = 0; i < length; i++)
+            {
+                scored.Add($"[{color}]{dice[i]}[/]");
+            }
+        }
+        else if (kind3 || kind4 || kind5)
+        {
+            int number = 0;
+            if (kind3)
+                number = 3;
+            else if (kind4)
+                number = 4;
+            else if (kind5)
+                number = 5;
+
+
+            var result = dice.GetDice()
+                .GroupBy(x => x)
+                .Where(g => g.Count() == number)
+                .Select(g => g.Key);
+            if (result.Count() == 1)
+            {
+                int value = result.First();
+                for (int i = 0;i < length; i++)
+                {
+                    if (dice[i] == value)
+                    {
+                        scored.Add($"[{color}]{dice[i]}[/]");
+                    }
+                    else
+                    {
+                        if (dice[i] == 1 || dice[i] == 5)
+                        {
+                            scored.Add($"[{color}]{dice[i]}[/]");
+                        }
+                        else
+                        {
+                            scored.Add(dice[i].ToString());
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0;i < length; i++)
+            {
+                if (dice[i] == 1 || dice[i] == 5)
+                {
+                    scored.Add($"[{color}]{dice[i]}[/]");
+                }
+                else
+                {
+                    scored.Add(dice[i].ToString());
+                }
+            }
+        }
+        
+        return scored.ToArray();
     }
 }
