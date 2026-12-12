@@ -38,7 +38,8 @@ public class FArray
         return str.ToString().TrimEnd();    
     }
 
-    public int[] GetDice() => [.. this.dice];
+    public string[] GetDiceString() => Array.ConvertAll(dice.ToArray(), x => x.ToString());
+    public int[] GetDice() => [.. this.dice];  
     public bool IsEmpty => dice.Count == 0;
     public int Size => dice.Count;
 
@@ -56,6 +57,8 @@ public class FArray
 
         return retValue;
     }
+
+    
 
     public int this[int index]
     {
