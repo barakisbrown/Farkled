@@ -1,7 +1,8 @@
 ﻿namespace Logic;
 
 public interface IScoring
-{    
+{
+    const string color = "#aF0000";
     bool Straight { get; }
     bool Triplets { get; }
     bool Farkle { get; }

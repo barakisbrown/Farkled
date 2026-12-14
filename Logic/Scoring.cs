@@ -257,15 +257,14 @@ public sealed class Scoring : IScoring
         }
     }
     public string[] GetScoredString(FArray dice)
-    {
-        string color = "#aF0000";
+    {        
         int length = dice.Size;
 
         if (straight || _3Pairs || _4KindwPair || triplets || kind6)
         {
             for (int i = 0; i < length; i++)
             {
-                scored.Add($"[{color}]{dice[i]}[/]");
+                scored.Add($"[{IScoring.color}]{dice[i]}[/]");
             }
         }
         else if (kind3 || kind4 || kind5)
@@ -290,13 +289,13 @@ public sealed class Scoring : IScoring
                 {
                     if (dice[i] == value)
                     {
-                        scored.Add($"[{color}]{dice[i]}[/]");
+                        scored.Add($"[{IScoring.color}]{dice[i]}[/]");
                     }
                     else
                     {
                         if (dice[i] == 1 || dice[i] == 5)
                         {
-                            scored.Add($"[{color}]{dice[i]}[/]");
+                            scored.Add($"[{IScoring.color}]{dice[i]}[/]");
                         }
                         else
                         {
@@ -312,7 +311,7 @@ public sealed class Scoring : IScoring
             {
                 if (dice[i] == 1 || dice[i] == 5)
                 {
-                    scored.Add($"[{color}]{dice[i]}[/]");
+                    scored.Add($"[{IScoring.color}]{dice[i]}[/]");
                 }
                 else
                 {
