@@ -7,23 +7,23 @@ public class FArray
     private readonly List<int> dice = new(6);
     public FArray()
     {
-        Generate();
+
     }
 
     public FArray(int[] dice)
     {
         for (int i = 0; i < dice.Length; i++)
         {
-            this.dice.Add(dice[i]);        
+            this.dice.Add(dice[i]);
         }
     }
 
-    private void Generate()
+    public void Generate()
     {
         for (int i = 0; i < 6; i++)
         {
             int die = Random.Shared.Next(1, 7);
-            dice.Add(die);
+            Add(die);
         }
     }
 
@@ -34,12 +34,12 @@ public class FArray
         {
             str.Append($"{dice[idx]} ");
         }
-        
-        return str.ToString().TrimEnd();    
+
+        return str.ToString().TrimEnd();
     }
 
     public string[] GetDiceString() => Array.ConvertAll(dice.ToArray(), x => x.ToString());
-    public int[] GetDice() => [.. this.dice];  
+    public int[] GetDice() => [.. this.dice];
     public bool IsEmpty => dice.Count == 0;
     public int Size => dice.Count;
 
@@ -58,7 +58,14 @@ public class FArray
         return retValue;
     }
 
-    
+
+    public bool Add(int number)
+    {
+        if (this.dice.Count == 6 ||(number > 0 && number < 7))
+            return false;
+        this.dice.Add(number);
+        return true;
+    }
 
     public int this[int index]
     {
@@ -66,5 +73,3 @@ public class FArray
         set => this.dice[index] = value;
     }
 }
-
-
